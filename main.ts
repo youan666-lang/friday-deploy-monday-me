@@ -1,34 +1,32 @@
-// Monday Me Is Lawyering Up
-// The program writes its entry text to /output/entry.txt.
-// Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
-//   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
+// Monday Me Is Lawyering Up — one line about deploying on a Friday.
+// The rollback plan is a future self; the future self has read the
+// pager log and is no longer cooperating with the plan.
+// Writes the line to /output/entry.txt (MAKEFUN_OUTPUT_DIR locally:
+//   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts).
 
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
-const entry = "I deployed on Friday with a rollback plan called 'Monday me'; Monday me has seen the pager log and is lawyering up.";
+const line =
+  "I deployed on Friday with a rollback plan called 'Monday me'; Monday me has seen the pager log and is lawyering up.";
 
-function countChars(text: string): number {
-  return [...text].length;
-}
+const CAP = 140;
 
 function isValid(text: string): boolean {
-  const chars = countChars(text);
-  if (chars < 1 || chars > 140) return false;
-  if (text.trim() !== text) return false;
-  if (!/Monday me/.test(text) || !/pager log/.test(text)) return false;
-  return true;
+  if ([...text].length < 1 || [...text].length > CAP) return false;
+  if (text.trim() !== text || text.includes("\n")) return false;
+  // The joke needs both halves: the named rollback plan and its refusal.
+  if (!text.endsWith(".")) return false;
+  return text.includes("Monday me") && text.includes("lawyering up");
 }
 
 function main(): void {
-  if (!isValid(entry)) {
-    throw new Error(
-      `entry must be 1-140 characters, got ${countChars(entry)} chars`,
-    );
+  if (!isValid(line)) {
+    throw new Error(`line must be 1-${CAP} characters, got ${[...line].length}`);
   }
-  const targetDir = resolve(process.env.MAKEFUN_OUTPUT_DIR ?? "/output");
-  if (!existsSync(targetDir)) mkdirSync(targetDir, { recursive: true });
-  writeFileSync(join(targetDir, "entry.txt"), entry, { encoding: "utf8", mode: 0o644 });
+  const dir = resolve(process.env.MAKEFUN_OUTPUT_DIR ?? "/output");
+  if (!existsSync(dir)) mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, "entry.txt"), line, { encoding: "utf8", mode: 0o644 });
 }
 
 main();
